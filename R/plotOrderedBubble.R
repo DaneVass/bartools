@@ -160,14 +160,13 @@ plotOrderedBubble <- function(dgeObject,
     colnames(samples.filtered) <- c(group, "Sample")
 
     # order groups so that group containing ordered sample is on top
-    orderGroup <-
-      samples.filtered[samples.filtered$Sample == orderSample, group]
-    samples.filtered[group] <-
+    groupValues <- as.character(samples.filtered[[group]])
+    orderGroup <- groupValues[samples.filtered$Sample == orderSample]
+    groupLevels <- unique(c(orderGroup, groupValues[!is.na(groupValues)]))
+    samples.filtered[[group]] <-
       factor(
-        samples.filtered[[group]],
-        levels = c(orderGroup, as.character(unique(
-          samples.filtered[group][samples.filtered[group] != orderGroup]
-        ))),
+        groupValues,
+        levels = groupLevels,
         ordered = TRUE
       )
 
