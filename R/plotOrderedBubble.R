@@ -7,7 +7,7 @@
 #' @param proportionCutoff barcodes represented at a percentage within any sample above this threshold will be labelled (decimal). Default = `10`.
 #' @param labelBarcodes Label barcodes with a proportion larger than proportionCutoff in any sample (boolean). Default = `TRUE`.
 #' @param title Plot title (string). Default = `Proportional Bubble Plot`.
-#' @param group Optional, column name in sample metadata to group samples by (string).
+#' @param group Optional, column name in sample metadata to group samples by (string). If the column is a factor, its levels determine the group order.
 #' @param displaySamples Optional, vector of samples to display - keep the order of vector.
 #' @param displayBarcodes Optional, vector of barcodes to display.
 #' @param colorDominant Only color clones with frequency above `proportionCutoff` and others grey (boolean). Default = `FALSE`.
@@ -159,16 +159,18 @@ plotOrderedBubble <- function(dgeObject,
     }
     colnames(samples.filtered) <- c(group, "Sample")
 
-    # order groups so that group containing ordered sample is on top
-    orderGroup <-
-      samples.filtered[samples.filtered$Sample == orderSample, group]
-    samples.filtered[group] <-
+    groupValues <- as.character(samples.filtered[[group]])
+    orderGroup <- groupValues[samples.filtered$Sample == orderSample]
+    groupLevels <- if (is.factor(samples[[group]])) {
+      levels(samples[[group]])
+    } else {
+      unique(c(orderGroup, groupValues[!is.na(groupValues)]))
+    }
+    samples.filtered[[group]] <-
       factor(
-        samples.filtered[[group]],
-        levels = c(orderGroup, as.character(unique(
-          samples.filtered[group][samples.filtered[group] != orderGroup]
-        ))),
-        ordered = TRUE
+        groupValues,
+        levels = groupLevels,
+        ordered = is.ordered(samples[[group]])
       )
 
     # create new merged data frame which including barcode data with metadata for the samples
